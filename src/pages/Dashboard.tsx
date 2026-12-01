@@ -492,6 +492,7 @@ export default function Dashboard() {
   const [filterWeekday, setFilterWeekday] = useState('all')
   const [filterPlatform, setFilterPlatform] = useState('all')
   const [filterPlayedWith, setFilterPlayedWith] = useState('all')
+  const [filtersOpen, setFiltersOpen] = useState(true)
 
   // Which year's line is highlighted (dimming the rest) in the cumulative playtime chart.
   const [highlightedYear, setHighlightedYear] = useState<number | null>(null)
@@ -994,15 +995,27 @@ export default function Dashboard() {
       <div className={styles.filterBar}>
         <div className={styles.filterBarHeader}>
           <span className={styles.filterBarTitle}>Filters</span>
-          {activeFilterCount > 0 && (
+          <div className={styles.headerRight}>
+            {activeFilterCount > 0 && (
+              <button
+                onClick={resetFilters}
+                className={styles.clearFiltersBtn}
+              >
+                Clear all ({activeFilterCount})
+              </button>
+            )}
             <button
-              onClick={resetFilters}
-              className={styles.clearFiltersBtn}
+              type="button"
+              className={styles.collapseBtn}
+              onClick={() => setFiltersOpen((o) => !o)}
+              aria-expanded={filtersOpen}
+              aria-controls="dashboard-filter-panel"
             >
-              Clear all ({activeFilterCount})
+              {filtersOpen ? 'Hide filters ▴' : `Show filters ▾${activeFilterCount > 0 ? ` (${activeFilterCount} active)` : ''}`}
             </button>
-          )}
+          </div>
         </div>
+        <div id="dashboard-filter-panel" hidden={!filtersOpen}>
         <div className={styles.filterGrid}>
           {([
             { label: 'Year', value: filterYear, onChange: (v: string) => setFilterYear(v === 'all' ? 'all' : Number(v)), options: filterOptions.years.map(String) },
@@ -1025,6 +1038,7 @@ export default function Dashboard() {
               </select>
             </div>
           ))}
+        </div>
         </div>
       </div>
 

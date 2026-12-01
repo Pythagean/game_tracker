@@ -167,6 +167,22 @@
 .clearFiltersBtn:hover { color: var(--c-accent-strong); }
 .clearFiltersBtn:focus-visible { outline: 2px solid var(--c-secondary); outline-offset: 2px; }
 
+.headerRight { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+.collapseBtn {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--c-text-dim);
+  background: var(--c-panel-raised);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.collapseBtn:hover { border-color: var(--c-secondary); color: var(--c-text); }
+.collapseBtn:focus-visible { outline: 2px solid var(--c-secondary); outline-offset: 2px; }
+
 .filterGrid { display: flex; flex-wrap: wrap; gap: 16px; }
 .filterGroup { display: flex; flex-direction: column; gap: 4px; }
 

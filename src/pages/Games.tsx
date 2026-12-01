@@ -98,6 +98,7 @@ export default function Games() {
   const [filterDeveloper, setFilterDeveloper] = useState('all')
   const [filterPublisher, setFilterPublisher] = useState('all')
   const [sortKey, setSortKey] = useState<SortKey>('recent')
+  const [filtersOpen, setFiltersOpen] = useState(true)
 
   const [selectedGame, setSelectedGame] = useState<SelectedGameRef | null>(null)
   const [gameMeta, setGameMeta] = useState<GameMeta | null>(null)
@@ -473,8 +474,18 @@ export default function Games() {
                 Clear all ({activeFilterCount})
               </button>
             )}
+            <button
+              type="button"
+              className={styles.collapseBtn}
+              onClick={() => setFiltersOpen((o) => !o)}
+              aria-expanded={filtersOpen}
+              aria-controls="games-filter-panel"
+            >
+              {filtersOpen ? 'Hide filters ▴' : `Show filters ▾${activeFilterCount > 0 ? ` (${activeFilterCount} active)` : ''}`}
+            </button>
           </div>
         </div>
+        <div id="games-filter-panel" hidden={!filtersOpen}>
         <div className={styles.filterGrid}>
           {([
             { label: 'Year', value: filterYear, onChange: (v: string) => setFilterYear(v === 'all' ? 'all' : Number(v)), options: filterOptions.years.map(String) },
@@ -532,6 +543,7 @@ export default function Games() {
               {filterOptions.publishers.map((f) => <option key={f.name} value={f.name}>{f.name} ({f.count})</option>)}
             </select>
           </div>
+        </div>
         </div>
       </div>
 
