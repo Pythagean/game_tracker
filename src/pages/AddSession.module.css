@@ -477,6 +477,22 @@
 .saveButton:disabled { background: var(--c-panel-raised); color: var(--c-text-faint); box-shadow: none; cursor: not-allowed; opacity: 1; }
 .saveButton:focus-visible { outline: 2px solid var(--c-accent-strong); outline-offset: 2px; }
 
+.resetButton {
+  margin-left: 12px;
+  padding: 0.75rem 1.4rem;
+  background: transparent;
+  color: var(--c-text-dim);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.resetButton:hover:not(:disabled) { border-color: var(--c-accent); color: var(--c-text); }
+.resetButton:disabled { opacity: 0.5; cursor: not-allowed; }
+.resetButton:focus-visible { outline: 2px solid var(--c-accent-strong); outline-offset: 2px; }
+
 .hint { color: var(--c-text-faint); font-size: 0.88rem; }
 
 .error, .success {

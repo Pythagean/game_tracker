@@ -241,6 +241,27 @@ export default function AddSession() {
     }
   }
 
+  function resetForm() {
+    const now = new Date()
+    setSelectedGameId(null)
+    setShowGamePicker(false)
+    setFocusedGameIndex(null)
+    setGameSearch('')
+    setSelectedPlatformId(null)
+    setGameMode('Singleplayer')
+    setControllerStyle('Controller')
+    setSelectedPlayedWithIds([])
+    setAddingPlayer(false)
+    setNewPlayerName('')
+    setShowPlayerDropdown(false)
+    setDate(formatIsoDate(now))
+    setDateInput(isoToDisplay(formatIsoDate(now)))
+    setTime(roundTimeTo15(now).toTimeString().slice(0, 5))
+    setDuration(60)
+    setError(null)
+    setSuccess(false)
+  }
+
   async function handleSave() {
     setError(null)
     if (!selectedGameId) { setError('Select a game'); return }
@@ -507,6 +528,14 @@ export default function AddSession() {
           disabled={saveDisabled}
         >
           {saving ? 'Saving…' : 'Save session'}
+        </button>
+        <button
+          type="button"
+          className={styles.resetButton}
+          onClick={resetForm}
+          disabled={saving}
+        >
+          Reset
         </button>
         {error && <div className={styles.error} style={{ marginTop: 8 }}>{error}</div>}
         {success && <div className={styles.success} style={{ marginTop: 8 }}>Session added</div>}
