@@ -5,6 +5,7 @@ import AddSession from '@/pages/AddSession'
 import Log from '@/pages/Log'
 import Auth from '@/pages/Auth'
 import Dashboard from '@/pages/Dashboard'
+import CoverCalendar from '@/pages/CoverCalendar'
 import Games from '@/pages/Games'
 import { useTheme } from '@/lib/theme'
 import appStyles from './App.module.css'
@@ -94,6 +95,10 @@ export default function App() {
             <span style={{ fontSize: 14 }}>📈</span>
             <span className={appStyles.onlyIconMobile}>Dashboard</span>
           </NavLink>
+          <NavLink to="/cover-calendar" className={navLinkClass}>
+            <span style={{ fontSize: 14 }}>🗓️</span>
+            <span className={appStyles.onlyIconMobile}>Calendar</span>
+          </NavLink>
         </div>
         <MenuButton />
       </nav>
@@ -104,6 +109,7 @@ export default function App() {
         <Route path="/log" element={<Log />} />
         <Route path="/auth" element={<Auth />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/cover-calendar" element={<CoverCalendar />} />
         <Route path="/" element={<AddSession />} />
       </Routes>
     </HashRouter>
