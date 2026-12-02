@@ -477,16 +477,21 @@
 .saveButton:disabled { background: var(--c-panel-raised); color: var(--c-text-faint); box-shadow: none; cursor: not-allowed; opacity: 1; }
 .saveButton:focus-visible { outline: 2px solid var(--c-accent-strong); outline-offset: 2px; }
 
+.buttonRow {
+  display: flex;
+  gap: 12px;
+}
+
 .resetButton {
-  margin-left: 12px;
-  padding: 0.75rem 1.4rem;
+  padding: 0.75rem 1.7rem;
   background: transparent;
   color: var(--c-text-dim);
   border: 1px solid var(--c-border);
   border-radius: var(--radius-md);
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1rem;
+  letter-spacing: 0.01em;
   cursor: pointer;
 }
 .resetButton:hover:not(:disabled) { border-color: var(--c-accent); color: var(--c-text); }
@@ -529,6 +534,6 @@
   .row { flex-direction: column; align-items: stretch; gap: 6px; margin-bottom: 18px; }
   .label { min-width: 0; }
   .gamePickerButton { max-width: 100%; }
-  .saveButton { width: 100%; }
+  .saveButton, .resetButton { flex: 1; }
   .dateInput { width: 92px; }
 }

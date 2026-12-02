@@ -522,21 +522,23 @@ export default function AddSession() {
       </div>
 
       <div style={{ marginTop: 16 }}>
-        <button
-          className={styles.saveButton}
-          onClick={handleSave}
-          disabled={saveDisabled}
-        >
-          {saving ? 'Saving…' : 'Save session'}
-        </button>
-        <button
-          type="button"
-          className={styles.resetButton}
-          onClick={resetForm}
-          disabled={saving}
-        >
-          Reset
-        </button>
+        <div className={styles.buttonRow}>
+          <button
+            className={styles.saveButton}
+            onClick={handleSave}
+            disabled={saveDisabled}
+          >
+            {saving ? 'Saving…' : 'Save session'}
+          </button>
+          <button
+            type="button"
+            className={styles.resetButton}
+            onClick={resetForm}
+            disabled={saving}
+          >
+            Reset
+          </button>
+        </div>
         {error && <div className={styles.error} style={{ marginTop: 8 }}>{error}</div>}
         {success && <div className={styles.success} style={{ marginTop: 8 }}>Session added</div>}
       </div>
