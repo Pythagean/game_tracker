@@ -208,22 +208,25 @@ export default function Log() {
                   <th>Date</th>
                   <th>Time</th>
                   <th>Game</th>
-                  <th>Franchise</th>
-                  <th>Platform</th>
-                  <th>Mode</th>
+                  <th className={styles.hideOnMobile}>Franchise</th>
+                  <th className={styles.hideOnMobile}>Platform</th>
+                  <th className={styles.hideOnMobile}>Mode</th>
                   <th>Duration</th>
                   <th>Played With</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredSessions.map((s) => (
-                  <tr key={s.session_id}>
+                {filteredSessions.map((s, i) => (
+                  <tr
+                    key={s.session_id}
+                    className={i > 0 && filteredSessions[i - 1].start_date !== s.start_date ? styles.daySeparator : undefined}
+                  >
                     <td>{formatDate(s.start_date)}</td>
                     <td className={styles.dim}>{formatTime(s.start_time)}</td>
                     <td className={styles.gameCell}>{s.game ?? '-'}</td>
-                    <td className={styles.dim}>{s.franchise ?? '-'}</td>
-                    <td className={styles.dim}>{s.platform ?? '-'}</td>
-                    <td className={styles.dim}>{s.game_mode ?? '-'}</td>
+                    <td className={`${styles.dim} ${styles.hideOnMobile}`}>{s.franchise ?? '-'}</td>
+                    <td className={`${styles.dim} ${styles.hideOnMobile}`}>{s.platform ?? '-'}</td>
+                    <td className={`${styles.dim} ${styles.hideOnMobile}`}>{s.game_mode ?? '-'}</td>
                     <td className={styles.durationCell}>{formatDuration(s.duration_minutes)}</td>
                     <td className={styles.dim}>{s.players.length > 0 ? s.players.join(', ') : '-'}</td>
                   </tr>

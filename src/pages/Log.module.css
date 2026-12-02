@@ -183,10 +183,18 @@
 
 .table tbody tr:last-child td { border-bottom: none; }
 .table tbody tr:hover { background-color: var(--c-panel-raised); }
+.table tbody tr.daySeparator td { border-top: 2px solid var(--c-border); }
 
 .gameCell { font-weight: 600; }
 .dim { color: var(--c-text-dim); }
 .durationCell { font-family: var(--font-mono); color: var(--c-accent); font-weight: 600; }
+
+@media (max-width: 600px) {
+  .hideOnMobile { display: none; }
+  .table { font-size: 0.8rem; }
+  .table th,
+  .table td { padding-left: 8px; padding-right: 8px; }
+}
 
 .emptyMessage {
   padding: 2rem;
