@@ -492,7 +492,7 @@ export default function Dashboard() {
   const [filterWeekday, setFilterWeekday] = useState('all')
   const [filterPlatform, setFilterPlatform] = useState('all')
   const [filterPlayedWith, setFilterPlayedWith] = useState('all')
-  const [filtersOpen, setFiltersOpen] = useState(true)
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   // Which year's line is highlighted (dimming the rest) in the cumulative playtime chart.
   const [highlightedYear, setHighlightedYear] = useState<number | null>(null)

@@ -98,7 +98,7 @@ export default function Games() {
   const [filterDeveloper, setFilterDeveloper] = useState('all')
   const [filterPublisher, setFilterPublisher] = useState('all')
   const [sortKey, setSortKey] = useState<SortKey>('recent')
-  const [filtersOpen, setFiltersOpen] = useState(true)
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   const [selectedGame, setSelectedGame] = useState<SelectedGameRef | null>(null)
   const [gameMeta, setGameMeta] = useState<GameMeta | null>(null)
