@@ -85,6 +85,8 @@
   font-size: 14px;
   font-weight: 600;
   text-align: left;
+  text-decoration: none;
+  box-sizing: border-box;
   cursor: pointer;
 }
 .menuItem:hover { background: var(--c-panel-raised); }

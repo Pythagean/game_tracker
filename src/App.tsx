@@ -7,6 +7,7 @@ import Auth from '@/pages/Auth'
 import Dashboard from '@/pages/Dashboard'
 import CoverCalendar from '@/pages/CoverCalendar'
 import Games from '@/pages/Games'
+import Wrapups from '@/pages/Wrapups'
 import { useTheme } from '@/lib/theme'
 import appStyles from './App.module.css'
 
@@ -60,6 +61,14 @@ function MenuButton() {
               <span className={appStyles.switchKnob} />
             </span>
           </button>
+          <NavLink
+            to="/wrapups"
+            role="menuitem"
+            className={appStyles.menuItem}
+            onClick={() => setOpen(false)}
+          >
+            <span>Wrapups</span>
+          </NavLink>
         </div>
       )}
     </div>
@@ -110,6 +119,7 @@ export default function App() {
         <Route path="/auth" element={<Auth />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/cover-calendar" element={<CoverCalendar />} />
+        <Route path="/wrapups" element={<Wrapups />} />
         <Route path="/" element={<AddSession />} />
       </Routes>
     </HashRouter>
