@@ -1,6 +1,19 @@
 import type { DayGame, GameStat, Slice, WrapupStats } from '@/lib/wrapupStats'
 import type { Theme } from '@/lib/theme'
 import { CHART_COLORS, platformColor } from '@/lib/platforms'
+import '@fontsource/pixelify-sans/400.css'
+import '@fontsource/pixelify-sans/600.css'
+import '@fontsource/pixelify-sans/700.css'
+import '@fontsource/orbitron/600.css'
+import '@fontsource/orbitron/700.css'
+import '@fontsource/russo-one/400.css'
+import '@fontsource/lilita-one/400.css'
+import '@fontsource/exo-2/600.css'
+import '@fontsource/exo-2/700.css'
+import '@fontsource/rajdhani/600.css'
+import '@fontsource/rajdhani/700.css'
+import '@fontsource/nunito/700.css'
+import '@fontsource/nunito/800.css'
 
 interface Palette {
   bg: string
@@ -14,46 +27,588 @@ interface Palette {
   secondary: string
   glow: string
   bars: string[]
+  /** Hard drop-shadow colour for styles with a shadow offset. */
+  shadow?: string
+  /** Multiplied over cover art to match a limited-colour display. */
+  coverTint?: string
 }
 
-const BAR_COLORS_DARK = ['#f2a541', '#8b7cf0', '#ec4899', '#10b981', '#06b6d4', '#3b82f6', '#ef4444']
+export type WrapupColorTheme = 'default' | 'ocean' | 'forest' | 'sunset' | 'violet' | 'ps1' | 'ps2' | 'gameboy' | 'gba' | 'n64' | 'xbox' | 'switch'
 
-// Mirrors the app's dark/light --c-* tokens (see index.css).
-const PALETTES: Record<Theme, Palette> = {
-  dark: {
-    bg: '#11151c',
-    panel: '#1b212c',
-    raised: '#232b38',
-    border: '#2c3442',
-    text: '#eef1f6',
-    dim: '#9aa3b2',
-    faint: '#5d6675',
-    accent: '#f2a541',
-    secondary: '#8b7cf0',
-    glow: 'rgba(242,165,65,0.20)',
-    bars: BAR_COLORS_DARK,
+type IconSet = 'none' | 'ps1' | 'ps2' | 'gb' | 'gba' | 'n64' | 'xbox' | 'switch'
+type Backdrop = 'glow' | 'lcd' | 'grid' | 'pillars' | 'dots' | 'diagonal' | 'orb' | 'joycon'
+
+/** Everything about a theme that isn't colour: fonts, shape language, icons and background. */
+interface Style {
+  display: string
+  body: string
+  /** Fonts can differ a lot in width; this keeps display text inside its layout. */
+  displayScale: number
+  /** Set when the display font only ships a single weight. */
+  displayWeight?: number
+  fonts: string[]
+  panelR: number
+  coverR: number
+  barH: number
+  barR: number
+  chartR: number
+  /** Width of each block when bars are drawn segmented; 0 for solid bars. */
+  segment: number
+  borderW: number
+  shadow: number
+  edgeGlow: boolean
+  icons: IconSet
+  backdrop: Backdrop
+  /** Whether platform bars keep their brand colours instead of the theme's. */
+  platformColors: boolean
+}
+
+interface ThemeDef {
+  label: string
+  style: Style
+  dark: Palette
+  light: Palette
+}
+
+const SYSTEM_BODY = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+const SPACE_GROTESK = '"Space Grotesk", system-ui, sans-serif'
+
+const MODERN: Style = {
+  display: SPACE_GROTESK,
+  body: SYSTEM_BODY,
+  displayScale: 1,
+  fonts: [`600 22px ${SPACE_GROTESK}`, `700 22px ${SPACE_GROTESK}`],
+  panelR: 18,
+  coverR: 8,
+  barH: 9,
+  barR: 4.5,
+  chartR: 6,
+  segment: 0,
+  borderW: 1,
+  shadow: 0,
+  edgeGlow: false,
+  icons: 'none',
+  backdrop: 'glow',
+  platformColors: true,
+}
+
+const PIXELIFY = '"Pixelify Sans", monospace'
+const ORBITRON = '"Orbitron", system-ui, sans-serif'
+const RUSSO = '"Russo One", system-ui, sans-serif'
+const LILITA = '"Lilita One", system-ui, sans-serif'
+
+const PS1_STYLE: Style = {
+  ...MODERN,
+  display: RUSSO,
+  displayScale: 0.92,
+  displayWeight: 400,
+  fonts: [`400 22px ${RUSSO}`],
+  panelR: 3,
+  coverR: 2,
+  barH: 10,
+  barR: 2,
+  chartR: 2,
+  segment: 10,
+  borderW: 2,
+  shadow: 4,
+  icons: 'ps1',
+  backdrop: 'grid',
+  platformColors: false,
+}
+
+const PS2_STYLE: Style = {
+  ...MODERN,
+  display: ORBITRON,
+  displayScale: 0.82,
+  fonts: [`600 22px ${ORBITRON}`, `700 22px ${ORBITRON}`],
+  panelR: 8,
+  coverR: 4,
+  barH: 8,
+  barR: 4,
+  chartR: 3,
+  edgeGlow: true,
+  icons: 'ps2',
+  backdrop: 'pillars',
+  platformColors: false,
+}
+
+const GB_STYLE: Style = {
+  ...MODERN,
+  display: PIXELIFY,
+  body: PIXELIFY,
+  fonts: [`400 16px ${PIXELIFY}`, `600 16px ${PIXELIFY}`, `700 16px ${PIXELIFY}`],
+  panelR: 0,
+  coverR: 0,
+  barH: 12,
+  barR: 0,
+  chartR: 0,
+  segment: 8,
+  borderW: 3,
+  shadow: 5,
+  icons: 'gb',
+  backdrop: 'lcd',
+  platformColors: false,
+}
+
+const N64_STYLE: Style = {
+  ...MODERN,
+  display: LILITA,
+  displayScale: 1.05,
+  displayWeight: 400,
+  fonts: [`400 22px ${LILITA}`],
+  panelR: 26,
+  coverR: 12,
+  barH: 12,
+  barR: 6,
+  chartR: 8,
+  borderW: 3,
+  shadow: 6,
+  icons: 'n64',
+  backdrop: 'dots',
+  platformColors: false,
+}
+
+const EXO = '"Exo 2", system-ui, sans-serif'
+const RAJDHANI = '"Rajdhani", system-ui, sans-serif'
+
+const GBA_STYLE: Style = {
+  ...MODERN,
+  display: EXO,
+  displayScale: 0.95,
+  fonts: [`600 22px ${EXO}`, `700 22px ${EXO}`],
+  panelR: 22,
+  coverR: 10,
+  barH: 12,
+  barR: 6,
+  chartR: 8,
+  borderW: 2,
+  icons: 'gba',
+  backdrop: 'diagonal',
+  platformColors: false,
+}
+
+const NUNITO = '"Nunito", system-ui, sans-serif'
+
+const SWITCH_STYLE: Style = {
+  ...MODERN,
+  display: NUNITO,
+  displayScale: 1,
+  fonts: [`700 22px ${NUNITO}`, `800 22px ${NUNITO}`],
+  panelR: 16,
+  coverR: 8,
+  barH: 10,
+  barR: 5,
+  chartR: 7,
+  borderW: 1,
+  icons: 'switch',
+  backdrop: 'joycon',
+  platformColors: false,
+}
+
+const XBOX_STYLE: Style = {
+  ...MODERN,
+  display: RAJDHANI,
+  displayScale: 1.12,
+  fonts: [`600 22px ${RAJDHANI}`, `700 22px ${RAJDHANI}`],
+  panelR: 14,
+  coverR: 6,
+  barH: 10,
+  barR: 3,
+  chartR: 4,
+  edgeGlow: true,
+  icons: 'xbox',
+  backdrop: 'orb',
+  platformColors: false,
+}
+
+const BAR_FILLER_DARK = ['#10b981', '#ec4899', '#06b6d4', '#3b82f6', '#ef4444']
+const BAR_FILLER_LIGHT = ['#1f8f4e', '#d6336c', '#0891b2', '#2563eb', '#d63c45']
+
+// Leads with the theme's own colours, then pads with generic category colours.
+const bars = (accent: string, secondary: string, light: boolean) =>
+  [accent, secondary, ...(light ? BAR_FILLER_LIGHT : BAR_FILLER_DARK)]
+
+// The default theme mirrors the app's dark/light --c-* tokens (see index.css).
+const THEMES: Record<WrapupColorTheme, ThemeDef> = {
+  default: {
+    label: 'Default',
+    style: MODERN,
+    dark: {
+      bg: '#11151c',
+      panel: '#1b212c',
+      raised: '#232b38',
+      border: '#2c3442',
+      text: '#eef1f6',
+      dim: '#9aa3b2',
+      faint: '#5d6675',
+      accent: '#f2a541',
+      secondary: '#8b7cf0',
+      glow: 'rgba(242,165,65,0.20)',
+      bars: ['#f2a541', '#8b7cf0', '#ec4899', '#10b981', '#06b6d4', '#3b82f6', '#ef4444'],
+    },
+    light: {
+      bg: '#f3f5f9',
+      panel: '#ffffff',
+      raised: '#eef1f6',
+      border: '#d3d9e3',
+      text: '#1c2330',
+      dim: '#566072',
+      faint: '#8a93a3',
+      accent: '#b86e00',
+      secondary: '#6552cc',
+      glow: 'rgba(184,110,0,0.12)',
+      bars: ['#d98a12', '#6552cc', '#d6336c', '#1f8f4e', '#0891b2', '#2563eb', '#d63c45'],
+    },
   },
-  light: {
-    bg: '#f3f5f9',
-    panel: '#ffffff',
-    raised: '#eef1f6',
-    border: '#d3d9e3',
-    text: '#1c2330',
-    dim: '#566072',
-    faint: '#8a93a3',
-    accent: '#b86e00',
-    secondary: '#6552cc',
-    glow: 'rgba(184,110,0,0.12)',
-    bars: ['#d98a12', '#6552cc', '#d6336c', '#1f8f4e', '#0891b2', '#2563eb', '#d63c45'],
+  ocean: {
+    label: 'Ocean',
+    style: MODERN,
+    dark: {
+      bg: '#0e1a24',
+      panel: '#15242f',
+      raised: '#1c303d',
+      border: '#26404f',
+      text: '#e8f2f7',
+      dim: '#94aebd',
+      faint: '#58737f',
+      accent: '#38bdf8',
+      secondary: '#2dd4bf',
+      glow: 'rgba(56,189,248,0.20)',
+      bars: bars('#38bdf8', '#2dd4bf', false),
+    },
+    light: {
+      bg: '#eef6fa',
+      panel: '#ffffff',
+      raised: '#e4eff5',
+      border: '#c5dbe6',
+      text: '#12293a',
+      dim: '#4a6477',
+      faint: '#85a0b0',
+      accent: '#0369a1',
+      secondary: '#0f766e',
+      glow: 'rgba(3,105,161,0.12)',
+      bars: bars('#0369a1', '#0f766e', true),
+    },
+  },
+  forest: {
+    label: 'Forest',
+    style: MODERN,
+    dark: {
+      bg: '#111a14',
+      panel: '#1a261e',
+      raised: '#223128',
+      border: '#2d4035',
+      text: '#ecf4ee',
+      dim: '#9bb3a2',
+      faint: '#5f776a',
+      accent: '#84cc16',
+      secondary: '#34d399',
+      glow: 'rgba(132,204,22,0.18)',
+      bars: bars('#84cc16', '#34d399', false),
+    },
+    light: {
+      bg: '#f1f6f1',
+      panel: '#ffffff',
+      raised: '#e7f0e8',
+      border: '#cfdfd2',
+      text: '#18281d',
+      dim: '#506656',
+      faint: '#86a08d',
+      accent: '#4d7c0f',
+      secondary: '#047857',
+      glow: 'rgba(77,124,15,0.12)',
+      bars: bars('#4d7c0f', '#047857', true),
+    },
+  },
+  sunset: {
+    label: 'Sunset',
+    style: MODERN,
+    dark: {
+      bg: '#1a1214',
+      panel: '#261a1d',
+      raised: '#322226',
+      border: '#47303a',
+      text: '#f8eef0',
+      dim: '#b89aa2',
+      faint: '#7d6068',
+      accent: '#fb7185',
+      secondary: '#fb923c',
+      glow: 'rgba(251,113,133,0.20)',
+      bars: bars('#fb7185', '#fb923c', false),
+    },
+    light: {
+      bg: '#fbf3f1',
+      panel: '#ffffff',
+      raised: '#f7e8e5',
+      border: '#ecd0cc',
+      text: '#2b1618',
+      dim: '#6d4a50',
+      faint: '#a58489',
+      accent: '#be123c',
+      secondary: '#c2410c',
+      glow: 'rgba(190,18,60,0.12)',
+      bars: bars('#be123c', '#c2410c', true),
+    },
+  },
+  violet: {
+    label: 'Violet',
+    style: MODERN,
+    dark: {
+      bg: '#140f20',
+      panel: '#1e1730',
+      raised: '#281f3f',
+      border: '#38295a',
+      text: '#f3eefc',
+      dim: '#a99cc6',
+      faint: '#6c5f8a',
+      accent: '#c084fc',
+      secondary: '#f472b6',
+      glow: 'rgba(192,132,252,0.22)',
+      bars: bars('#c084fc', '#f472b6', false),
+    },
+    light: {
+      bg: '#f6f2fc',
+      panel: '#ffffff',
+      raised: '#eee6fa',
+      border: '#d9cdee',
+      text: '#241a38',
+      dim: '#5d4f7a',
+      faint: '#9488ad',
+      accent: '#7e22ce',
+      secondary: '#be185d',
+      glow: 'rgba(126,34,206,0.12)',
+      bars: bars('#7e22ce', '#be185d', true),
+    },
+  },
+  ps1: {
+    label: 'PlayStation 1',
+    style: PS1_STYLE,
+    dark: {
+      bg: '#15161a',
+      panel: '#202228',
+      raised: '#2b2e36',
+      border: '#3b3f4a',
+      text: '#e9e9ee',
+      dim: '#a3a6b0',
+      faint: '#6a6e7a',
+      accent: '#5b9bf5',
+      secondary: '#e5605a',
+      glow: 'rgba(91,155,245,0.12)',
+      shadow: 'rgba(0,0,0,0.55)',
+      bars: ['#3fbf86', '#e5605a', '#5b9bf5', '#dd78b0', '#e0a83a', '#9a9fb0', '#9d7dff'],
+    },
+    light: {
+      bg: '#d9dadf',
+      panel: '#ececf0',
+      raised: '#c9cbd2',
+      border: '#8f93a0',
+      text: '#1b1d24',
+      dim: '#4a4e5a',
+      faint: '#7a7e8a',
+      accent: '#2457c5',
+      secondary: '#c8362e',
+      glow: 'rgba(36,87,197,0.08)',
+      shadow: 'rgba(40,44,60,0.35)',
+      bars: ['#1f9a63', '#d9423a', '#2f66d0', '#c75592', '#c98f12', '#6a6e7a', '#7a4fe0'],
+    },
+  },
+  ps2: {
+    label: 'PlayStation 2',
+    style: PS2_STYLE,
+    dark: {
+      bg: '#04060e',
+      panel: '#0a1124',
+      raised: '#121c3a',
+      border: '#25479a',
+      text: '#e8eeff',
+      dim: '#8fa3d6',
+      faint: '#52638f',
+      accent: '#4d8dff',
+      secondary: '#9ec5ff',
+      glow: 'rgba(77,141,255,0.22)',
+      bars: ['#4d8dff', '#9ec5ff', '#2dd4ee', '#7c6cf0', '#e8eeff', '#3b5bdb', '#ff5d73'],
+    },
+    light: {
+      bg: '#e6ecf7',
+      panel: '#ffffff',
+      raised: '#dbe3f3',
+      border: '#a9bce3',
+      text: '#0b1630',
+      dim: '#43557f',
+      faint: '#8190b3',
+      accent: '#1d4ed8',
+      secondary: '#4f7bd9',
+      glow: 'rgba(29,78,216,0.12)',
+      bars: ['#1d4ed8', '#4f7bd9', '#0891b2', '#6552cc', '#0b1630', '#2f4fa8', '#d63c45'],
+    },
+  },
+  gameboy: {
+    label: 'Game Boy',
+    style: GB_STYLE,
+    // Classic DMG greens; dark mode inverts the same four shades.
+    dark: {
+      bg: '#0f380f',
+      panel: '#306230',
+      raised: '#0f380f',
+      border: '#9bbc0f',
+      text: '#c9e04a',
+      dim: '#9bbc0f',
+      faint: '#8bac0f',
+      accent: '#d6ed5a',
+      secondary: '#9bbc0f',
+      glow: 'rgba(0,0,0,0)',
+      shadow: '#081f08',
+      coverTint: '#b8d84a',
+      bars: ['#d6ed5a', '#9bbc0f', '#c9e04a', '#8bac0f'],
+    },
+    light: {
+      bg: '#8bac0f',
+      panel: '#9bbc0f',
+      raised: '#8bac0f',
+      border: '#0f380f',
+      text: '#0f380f',
+      dim: '#306230',
+      faint: '#306230',
+      accent: '#0f380f',
+      secondary: '#306230',
+      glow: 'rgba(0,0,0,0)',
+      shadow: '#306230',
+      coverTint: '#9bbc0f',
+      bars: ['#0f380f', '#306230', '#0f380f', '#306230'],
+    },
+  },
+  n64: {
+    label: 'Nintendo 64',
+    style: N64_STYLE,
+    dark: {
+      bg: '#17171f',
+      panel: '#22222d',
+      raised: '#2d2d3a',
+      border: '#4a4a5e',
+      text: '#f4f4f8',
+      dim: '#a9a9bb',
+      faint: '#6e6e82',
+      accent: '#ffd21f',
+      secondary: '#3a8bff',
+      glow: 'rgba(255,210,31,0.12)',
+      shadow: 'rgba(0,0,0,0.6)',
+      bars: ['#ff4b4b', '#2fcf6b', '#3a8bff', '#ffd21f', '#b084ff', '#ff8a3d', '#27d3e6'],
+    },
+    light: {
+      bg: '#e6e6ec',
+      panel: '#f8f8fa',
+      raised: '#dcdce3',
+      border: '#a9a9bb',
+      text: '#1a1a24',
+      dim: '#52526a',
+      faint: '#8a8aa0',
+      accent: '#c28a00',
+      secondary: '#1f6fd6',
+      glow: 'rgba(194,138,0,0.10)',
+      shadow: 'rgba(30,30,50,0.30)',
+      bars: ['#d62828', '#12994b', '#1f6fd6', '#c28a00', '#7b4fd6', '#d9661f', '#0f9fb3'],
+    },
+  },
+  gba: {
+    label: 'Game Boy Advance',
+    style: GBA_STYLE,
+    // Dark mode is the classic indigo shell; light mode is the Arctic white one.
+    dark: {
+      bg: '#120f2b',
+      panel: '#1c1744',
+      raised: '#272058',
+      border: '#3a3187',
+      text: '#eeeaff',
+      dim: '#a69fdc',
+      faint: '#6a62a8',
+      accent: '#9a8cff',
+      secondary: '#ff7ad9',
+      glow: 'rgba(154,140,255,0.24)',
+      bars: ['#9a8cff', '#ff7ad9', '#5ad1ff', '#ffd166', '#7be0a6', '#ff8a6a', '#c9b8ff'],
+    },
+    light: {
+      bg: '#eceef6',
+      panel: '#ffffff',
+      raised: '#e0e3f1',
+      border: '#b9bedd',
+      text: '#1a1840',
+      dim: '#4d5080',
+      faint: '#8c90b6',
+      accent: '#4b3fc7',
+      secondary: '#c2308f',
+      glow: 'rgba(75,63,199,0.12)',
+      bars: ['#4b3fc7', '#c2308f', '#0e8fbf', '#b8860b', '#1f8f4e', '#d9541f', '#7a68e0'],
+    },
+  },
+  xbox: {
+    label: 'Xbox',
+    style: XBOX_STYLE,
+    dark: {
+      bg: '#080d08',
+      panel: '#111a11',
+      raised: '#1b261b',
+      border: '#2c5a2c',
+      text: '#ecf5ec',
+      dim: '#98b398',
+      faint: '#5d775d',
+      accent: '#6fe51b',
+      secondary: '#2fa32f',
+      glow: 'rgba(111,229,27,0.20)',
+      bars: ['#6fe51b', '#ff4b4b', '#3b9dff', '#ffd21f', '#b084ff', '#ff8a3d', '#27d3e6'],
+    },
+    light: {
+      bg: '#eef3ee',
+      panel: '#ffffff',
+      raised: '#e1eae1',
+      border: '#bcd0bc',
+      text: '#101a10',
+      dim: '#455a45',
+      faint: '#87a087',
+      accent: '#107c10',
+      secondary: '#3f8f2a',
+      glow: 'rgba(16,124,16,0.12)',
+      bars: ['#107c10', '#d62828', '#1f6fd6', '#c28a00', '#7b4fd6', '#d9661f', '#0f9fb3'],
+    },
+  },
+  switch: {
+    label: 'Nintendo Switch',
+    style: SWITCH_STYLE,
+    dark: {
+      bg: '#1b1b1d',
+      panel: '#2b2b2e',
+      raised: '#38383c',
+      border: '#47474c',
+      text: '#f2f2f2',
+      dim: '#a8a8ae',
+      faint: '#6e6e75',
+      accent: '#ff4554',
+      secondary: '#00c3e3',
+      glow: 'rgba(0,0,0,0)',
+      bars: ['#ff4554', '#00c3e3', '#ffd21f', '#7be04a', '#b084ff', '#ff8a3d', '#f472b6'],
+    },
+    light: {
+      bg: '#ebebed',
+      panel: '#ffffff',
+      raised: '#e0e0e3',
+      border: '#cfcfd4',
+      text: '#232326',
+      dim: '#5c5c63',
+      faint: '#94949b',
+      accent: '#e60012',
+      secondary: '#0094c8',
+      glow: 'rgba(0,0,0,0)',
+      bars: ['#e60012', '#0094c8', '#c28a00', '#2f9e44', '#7b4fd6', '#d9661f', '#d6336c'],
+    },
   },
 }
 
-// Set once per render; every drawing helper reads the active palette.
-let C = PALETTES.dark
+export const WRAPUP_COLOR_THEMES = (Object.keys(THEMES) as WrapupColorTheme[]).map((id) => ({ id, label: THEMES[id].label }))
+
+// Set once per render; every drawing helper reads the active palette and style.
+let C = THEMES.default.dark
+let S = MODERN
 let PALETTE = C.bars
-const DISPLAY = '"Space Grotesk", system-ui, sans-serif'
-const BODY = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
-
+let markerCount = 0
 const W = 1080
 const PAD = 56
 const CW = W - PAD * 2
@@ -89,8 +644,11 @@ function fmtDate(date: string) {
 
 // ---------- drawing primitives ----------
 
-function setFont(ctx: Ctx, size: number, weight: number | string = 400, family = BODY) {
-  ctx.font = `${weight} ${size}px ${family}`
+function setFont(ctx: Ctx, size: number, weight: number | string = 400, family = S.body) {
+  const isDisplay = family === S.display
+  const px = isDisplay ? size * S.displayScale : size
+  const w = isDisplay && S.displayWeight ? S.displayWeight : weight
+  ctx.font = `${w} ${px}px ${family}`
 }
 
 function fitText(ctx: Ctx, text: string, maxWidth: number) {
@@ -110,7 +668,7 @@ interface TextOpts {
 }
 
 function text(ctx: Ctx, str: string, x: number, y: number, opts: TextOpts = {}) {
-  setFont(ctx, opts.size ?? 16, opts.weight ?? 400, opts.display ? DISPLAY : BODY)
+  setFont(ctx, opts.size ?? 16, opts.weight ?? 400, opts.display ? S.display : S.body)
   ctx.fillStyle = opts.color ?? C.text
   ctx.textAlign = opts.align ?? 'left'
   ctx.textBaseline = 'alphabetic'
@@ -122,24 +680,241 @@ function rrect(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) 
   ctx.roundRect(x, y, w, h, r)
 }
 
+const MARKER_W = 28
+
+/** One of the four PlayStation face-button symbols, centred on (cx, cy). */
+function psSymbol(ctx: Ctx, kind: number, cx: number, cy: number, r: number, color: string) {
+  ctx.strokeStyle = color
+  ctx.lineWidth = Math.max(2, r * 0.3)
+  ctx.lineJoin = 'round'
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  if (kind === 0) {
+    ctx.moveTo(cx, cy - r)
+    ctx.lineTo(cx + r * 0.95, cy + r * 0.75)
+    ctx.lineTo(cx - r * 0.95, cy + r * 0.75)
+    ctx.closePath()
+  } else if (kind === 1) {
+    ctx.arc(cx, cy, r * 0.9, 0, Math.PI * 2)
+  } else if (kind === 2) {
+    ctx.moveTo(cx - r * 0.8, cy - r * 0.8)
+    ctx.lineTo(cx + r * 0.8, cy + r * 0.8)
+    ctx.moveTo(cx + r * 0.8, cy - r * 0.8)
+    ctx.lineTo(cx - r * 0.8, cy + r * 0.8)
+  } else {
+    ctx.rect(cx - r * 0.8, cy - r * 0.8, r * 1.6, r * 1.6)
+  }
+  ctx.stroke()
+}
+
+function dot(ctx: Ctx, cx: number, cy: number, r: number, color: string) {
+  ctx.beginPath()
+  ctx.arc(cx, cy, r, 0, Math.PI * 2)
+  ctx.fillStyle = color
+  ctx.fill()
+}
+
+function diamond(ctx: Ctx, cx: number, cy: number, r: number, color: string) {
+  ctx.beginPath()
+  ctx.moveTo(cx, cy - r)
+  ctx.lineTo(cx + r, cy)
+  ctx.lineTo(cx, cy + r)
+  ctx.lineTo(cx - r, cy)
+  ctx.closePath()
+  ctx.fillStyle = color
+  ctx.fill()
+}
+
+/** Pixel-style plus, like a D-pad. `unit` is the size of one block. */
+function dpad(ctx: Ctx, cx: number, cy: number, unit: number, color: string) {
+  ctx.fillStyle = color
+  ctx.fillRect(cx - unit / 2, cy - unit * 1.5, unit, unit * 3)
+  ctx.fillRect(cx - unit * 1.5, cy - unit / 2, unit * 3, unit)
+}
+
+function pill(ctx: Ctx, cx: number, cy: number, w: number, h: number, color: string) {
+  rrect(ctx, cx - w / 2, cy - h / 2, w, h, h / 2)
+  ctx.fillStyle = color
+  ctx.fill()
+}
+
+const XBOX_BUTTONS = ['A', 'B', 'X', 'Y']
+
+/** A Joy-Con: tall rounded body with the outer edge curved more than the inner one. */
+function joycon(ctx: Ctx, x: number, y: number, w: number, h: number, left: boolean, color: string, stickY: number) {
+  const big = w / 2
+  const small = Math.min(3, w / 4)
+  ctx.beginPath()
+  ctx.roundRect(x, y, w, h, left ? [big, small, small, big] : [small, big, big, small])
+  ctx.fillStyle = color
+  ctx.fill()
+  dot(ctx, x + w / 2, y + stickY, w * 0.2, 'rgba(255,255,255,0.85)')
+}
+
+/** An Xbox face button: a coloured disc with its letter. */
+function xboxButton(ctx: Ctx, kind: number, cx: number, cy: number, r: number) {
+  dot(ctx, cx, cy, r, C.bars[kind])
+  ctx.font = `700 ${Math.round(r * 1.15)}px ${S.display}`
+  ctx.fillStyle = '#0b130b'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(XBOX_BUTTONS[kind], cx, cy + 1)
+  ctx.textBaseline = 'alphabetic'
+}
+
+/** Small icon drawn beside panel titles; the index lets each panel pick a different one. */
+function drawMarker(ctx: Ctx, cx: number, cy: number, index: number) {
+  const b = C.bars
+  switch (S.icons) {
+    case 'ps1': psSymbol(ctx, index % 4, cx, cy, 8, b[index % 4]); break
+    case 'ps2': diamond(ctx, cx, cy, 8, C.accent); break
+    case 'gb': dpad(ctx, cx, cy, 5, C.accent); break
+    case 'n64': dot(ctx, cx, cy, 8, b[index % 4]); break
+    case 'gba': pill(ctx, cx, cy, 20, 10, index % 2 === 0 ? C.accent : C.secondary); break
+    case 'xbox': xboxButton(ctx, index % 4, cx, cy, 9); break
+    case 'switch':
+      joycon(ctx, cx - 11, cy - 9, 10, 18, true, b[0], 6)
+      joycon(ctx, cx + 1, cy - 9, 10, 18, false, b[1], 12)
+      break
+  }
+}
+
+/** Larger emblem in the top-right of the header. */
+function drawEmblem(ctx: Ctx, right: number, y: number) {
+  const b = C.bars
+  switch (S.icons) {
+    case 'ps1': {
+      const cx = right - 26
+      const cy = y + 30
+      psSymbol(ctx, 0, cx, cy - 18, 9, b[0])
+      psSymbol(ctx, 1, cx + 18, cy, 9, b[1])
+      psSymbol(ctx, 2, cx, cy + 18, 9, b[2])
+      psSymbol(ctx, 3, cx - 18, cy, 9, b[3])
+      break
+    }
+    case 'ps2': {
+      const heights = [26, 44, 34]
+      heights.forEach((h, i) => {
+        ctx.fillStyle = i === 1 ? C.accent : C.secondary
+        ctx.fillRect(right - 40 + i * 14, y + 52 - h, 8, h)
+      })
+      break
+    }
+    case 'gb': {
+      dpad(ctx, right - 62, y + 28, 11, C.accent)
+      dot(ctx, right - 22, y + 38, 10, C.accent)
+      dot(ctx, right - 2, y + 20, 10, C.accent)
+      break
+    }
+    case 'n64': {
+      const cx = right - 28
+      const cy = y + 28
+      dot(ctx, cx, cy - 18, 9, b[3])
+      dot(ctx, cx + 18, cy, 9, b[2])
+      dot(ctx, cx, cy + 18, 9, b[1])
+      dot(ctx, cx - 18, cy, 9, b[0])
+      break
+    }
+    case 'gba': {
+      pill(ctx, right - 66, y + 10, 36, 12, C.secondary)
+      pill(ctx, right - 18, y + 10, 36, 12, C.secondary)
+      dot(ctx, right - 22, y + 36, 11, C.accent)
+      dot(ctx, right - 52, y + 42, 11, C.accent)
+      break
+    }
+    case 'xbox': {
+      const cx = right - 30
+      const cy = y + 30
+      xboxButton(ctx, 3, cx, cy - 21, 11)
+      xboxButton(ctx, 2, cx - 21, cy, 11)
+      xboxButton(ctx, 1, cx + 21, cy, 11)
+      xboxButton(ctx, 0, cx, cy + 21, 11)
+      break
+    }
+    case 'switch': {
+      joycon(ctx, right - 52, y + 4, 24, 50, true, b[0], 14)
+      joycon(ctx, right - 26, y + 4, 24, 50, false, b[1], 36)
+      break
+    }
+    default:
+      rrect(ctx, right - 14, y + 12, 14, 14, 3)
+      ctx.fillStyle = C.accent
+      ctx.fill()
+  }
+}
+
 function panel(ctx: Ctx, x: number, y: number, w: number, h: number, title?: string) {
-  rrect(ctx, x, y, w, h, 18)
+  if (S.shadow) {
+    rrect(ctx, x + S.shadow, y + S.shadow, w, h, S.panelR)
+    ctx.fillStyle = C.shadow ?? 'rgba(0,0,0,0.35)'
+    ctx.fill()
+  }
+  rrect(ctx, x, y, w, h, S.panelR)
   ctx.fillStyle = C.panel
   ctx.fill()
   ctx.strokeStyle = C.border
-  ctx.lineWidth = 1
+  ctx.lineWidth = S.borderW
+  if (S.edgeGlow) {
+    ctx.save()
+    ctx.shadowColor = C.accent
+    ctx.shadowBlur = 14
+    ctx.stroke()
+    ctx.restore()
+  }
   ctx.stroke()
-  if (title) text(ctx, title, x + 24, y + 40, { size: 22, weight: 600, display: true })
+  if (title) {
+    let tx = x + 24
+    if (S.icons !== 'none') {
+      drawMarker(ctx, tx + 9, y + 33, markerCount++)
+      tx += MARKER_W
+    }
+    text(ctx, title, tx, y + 40, { size: 22, weight: 600, display: true })
+  }
+}
+
+/** Draws a track plus fill; segmented styles render as blocks instead of a smooth bar. */
+function progressBar(ctx: Ctx, x: number, y: number, w: number, h: number, fillW: number, color: string) {
+  if (S.segment > 0) {
+    const step = S.segment + 2
+    const count = Math.max(1, Math.floor((w + 2) / step))
+    const filled = fillW > 0 ? Math.max(1, Math.round((count * fillW) / w)) : 0
+    for (let i = 0; i < count; i++) {
+      ctx.fillStyle = i < filled ? color : C.raised
+      ctx.fillRect(x + i * step, y, S.segment, h)
+    }
+    return
+  }
+  const r = Math.min(S.barR, h / 2)
+  rrect(ctx, x, y, w, h, r)
+  ctx.fillStyle = C.raised
+  ctx.fill()
+  if (fillW > 0) {
+    rrect(ctx, x, y, Math.max(h, fillW), h, r)
+    ctx.fillStyle = color
+    ctx.fill()
+  }
 }
 
 function drawImageCover(ctx: Ctx, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
   const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight)
   const sw = w / scale
   const sh = h / scale
+  if (C.coverTint) {
+    ctx.save()
+    ctx.filter = 'grayscale(1) contrast(1.15)'
+    ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h)
+    ctx.restore()
+    ctx.save()
+    ctx.globalCompositeOperation = 'multiply'
+    ctx.fillStyle = C.coverTint
+    ctx.fillRect(x, y, w, h)
+    ctx.restore()
+    return
+  }
   ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h)
 }
 
-function drawCover(ctx: Ctx, images: Images, cover: string | null, title: string, x: number, y: number, w: number, h: number, r = 8) {
+function drawCover(ctx: Ctx, images: Images, cover: string | null, title: string, x: number, y: number, w: number, h: number, r = S.coverR) {
   const img = cover ? images.get(cover) : null
   ctx.save()
   rrect(ctx, x, y, w, h, r)
@@ -153,8 +928,8 @@ function drawCover(ctx: Ctx, images: Images, cover: string | null, title: string
   }
   ctx.restore()
   rrect(ctx, x, y, w, h, r)
-  ctx.strokeStyle = 'rgba(128,128,128,0.25)'
-  ctx.lineWidth = 1
+  ctx.strokeStyle = S.borderW > 1 ? C.border : 'rgba(128,128,128,0.25)'
+  ctx.lineWidth = Math.min(S.borderW, 2)
   ctx.stroke()
 }
 
@@ -179,10 +954,7 @@ async function loadImages(urls: string[]): Promise<Images> {
 
 async function loadFonts() {
   try {
-    await Promise.all([
-      document.fonts.load(`600 22px ${DISPLAY}`),
-      document.fonts.load(`700 22px ${DISPLAY}`),
-    ])
+    await Promise.all(S.fonts.map((f) => document.fonts.load(f)))
   } catch {
     // Fall back to system fonts.
   }
@@ -252,7 +1024,7 @@ function gamesBlock(games: GameStat[], images: Images, opts: GamesOpts): Block {
         drawCover(ctx, images, g.cover, g.title, coverX, coverY, spec.cw, spec.ch)
 
         const hoursText = fmtHours(g.minutes)
-        setFont(ctx, hero ? 32 : 22, 700, DISPLAY)
+        setFont(ctx, hero ? 32 : 22, 700, S.display)
         const hoursW = ctx.measureText(hoursText).width
         const titleMax = rightX - textX - hoursW - 24
         const titleY = coverY + (hero ? 40 : 24)
@@ -260,13 +1032,8 @@ function gamesBlock(games: GameStat[], images: Images, opts: GamesOpts): Block {
         text(ctx, hoursText, rightX, titleY, { size: hero ? 32 : 22, weight: 700, display: true, color, align: 'right' })
         text(ctx, `${g.sessions} session${g.sessions === 1 ? '' : 's'} · ${fmtDuration(g.minutes)}`, textX, titleY + (hero ? 28 : 22), { size: 14, color: C.dim })
 
-        const barY = coverY + spec.ch - 10
-        rrect(ctx, textX, barY, rightX - textX, 8, 4)
-        ctx.fillStyle = C.raised
-        ctx.fill()
-        rrect(ctx, textX, barY, Math.max(8, ((rightX - textX) * g.minutes) / max), 8, 4)
-        ctx.fillStyle = hero ? C.accent : C.secondary
-        ctx.fill()
+        const barH = S.barH - 1
+        progressBar(ctx, textX, coverY + spec.ch - barH - 2, rightX - textX, barH, ((rightX - textX) * g.minutes) / max, hero ? C.accent : C.secondary)
         ry += spec.rowH
       })
     },
@@ -295,7 +1062,8 @@ type ColorFor = (item: Slice, index: number) => string
 
 const defaultColor: ColorFor = (_item, i) => PALETTE[i % PALETTE.length]
 
-const platformBarColor: ColorFor = (item, i) => platformColor(item.name) ?? CHART_COLORS[i % CHART_COLORS.length]
+const platformBarColor: ColorFor = (item, i) =>
+  S.platformColors ? (platformColor(item.name) ?? CHART_COLORS[i % CHART_COLORS.length]) : PALETTE[i % PALETTE.length]
 
 function drawBars(ctx: Ctx, x: number, y: number, w: number, items: Slice[], total: number, colorFor: ColorFor = defaultColor) {
   if (items.length === 0) {
@@ -311,14 +1079,7 @@ function drawBars(ctx: Ctx, x: number, y: number, w: number, items: Slice[], tot
     const rightW = ctx.measureText(right).width
     text(ctx, item.name, x, ry + 18, { size: 16, weight: 600, maxWidth: w - rightW - 16 })
     text(ctx, right, x + w, ry + 18, { size: 15, weight: 600, color: C.dim, align: 'right' })
-    rrect(ctx, x, ry + 26, w, 9, 4.5)
-    ctx.fillStyle = C.raised
-    ctx.fill()
-    if (item.minutes > 0) {
-      rrect(ctx, x, ry + 26, Math.max(9, (w * item.minutes) / max), 9, 4.5)
-      ctx.fillStyle = colorFor(item, i)
-      ctx.fill()
-    }
+    progressBar(ctx, x, ry + 26, w, S.barH, item.minutes > 0 ? (w * item.minutes) / max : 0, colorFor(item, i))
   })
 }
 
@@ -351,7 +1112,7 @@ function weekdayBlock(stats: WrapupStats): Block {
 function playedWithSummary(ctx: Ctx, x: number, y: number, w: number, stats: WrapupStats) {
   const pct = stats.totalMinutes > 0 ? Math.round((stats.withOthersMinutes / stats.totalMinutes) * 100) : 0
   text(ctx, `${pct}%`, x, y + 34, { size: 36, weight: 700, color: C.accent, display: true })
-  setFont(ctx, 36, 700, DISPLAY)
+  setFont(ctx, 36, 700, S.display)
   const pctW = ctx.measureText(`${pct}%`).width
   text(ctx, 'of playtime with others', x + pctW + 12, y + 22, { size: 15, weight: 600, maxWidth: w - pctW - 12 })
   text(ctx, `${stats.withOthersSessions} session${stats.withOthersSessions === 1 ? '' : 's'} · ${fmtHours(stats.withOthersMinutes)}`, x + pctW + 12, y + 42, { size: 14, color: C.dim, maxWidth: w - pctW - 12 })
@@ -393,7 +1154,7 @@ function monthlyChartBlock(stats: WrapupStats): Block {
         const bx = innerX + i * slot + (slot - barW) / 2
         const bh = m > 0 ? Math.max(6, ((chartH - 28) * m) / max) : 0
         if (bh > 0) {
-          rrect(ctx, bx, base - bh, barW, bh, 6)
+          rrect(ctx, bx, base - bh, barW, bh, Math.min(S.chartR, barW / 2))
           ctx.fillStyle = i + 1 === busiest ? C.accent : C.secondary
           ctx.fill()
           text(ctx, String(Math.round(m / 60)), bx + barW / 2, base - bh - 8, { size: 14, weight: 700, color: C.dim, align: 'center' })
@@ -409,7 +1170,7 @@ function monthlyChartBlock(stats: WrapupStats): Block {
 }
 
 function drawCalendarCell(ctx: Ctx, images: Images, x: number, y: number, size: number, day: number, games: DayGame[] | undefined) {
-  const r = 8
+  const r = S.coverR
   ctx.save()
   rrect(ctx, x, y, size, size, r)
   ctx.clip()
@@ -453,7 +1214,7 @@ function drawCalendarCell(ctx: Ctx, images: Images, x: number, y: number, size: 
     const label = `+${games.length - MAX_SPLIT_COVERS}`
     setFont(ctx, 11, 700)
     const bw = ctx.measureText(label).width + 10
-    rrect(ctx, x + size - bw - 4, y + 4, bw, 17, 8)
+    rrect(ctx, x + size - bw - 4, y + 4, bw, 17, Math.min(8, S.coverR))
     ctx.fillStyle = 'rgba(0,0,0,0.75)'
     ctx.fill()
     text(ctx, label, x + size - bw / 2 - 4, y + 16.5, { size: 11, weight: 700, color: '#fff', align: 'center' })
@@ -557,9 +1318,7 @@ function headerSection(stats: WrapupStats): Section {
       text(ctx, `${monthly ? 'MONTHLY' : 'YEARLY'} WRAPUP`, PAD, y + 24, { size: 15, weight: 700, color: C.accent })
       text(ctx, title, PAD, y + 98, { size: 80, weight: 700, display: true })
       text(ctx, monthly ? 'Your month in games' : 'Your year in games', PAD, y + 134, { size: 20, color: C.dim })
-      rrect(ctx, W - PAD - 14, y + 12, 14, 14, 3)
-      ctx.fillStyle = C.accent
-      ctx.fill()
+      drawEmblem(ctx, W - PAD, y)
     },
   }
 }
@@ -641,10 +1400,109 @@ function coverUrlsFor(stats: WrapupStats): string[] {
   return urls
 }
 
+function drawBackdrop(ctx: Ctx, height: number) {
+  ctx.fillStyle = C.bg
+  ctx.fillRect(0, 0, W, height)
+  const glow = ctx.createRadialGradient(W * 0.8, 0, 0, W * 0.8, 0, 700)
+  glow.addColorStop(0, C.glow)
+  glow.addColorStop(1, 'rgba(0,0,0,0)')
+  ctx.fillStyle = glow
+  ctx.fillRect(0, 0, W, 700)
+
+  ctx.save()
+  switch (S.backdrop) {
+    case 'lcd':
+      ctx.fillStyle = 'rgba(0,0,0,0.07)'
+      for (let gx = 0; gx < W; gx += 4) ctx.fillRect(gx, 0, 1, height)
+      for (let gy = 0; gy < height; gy += 4) ctx.fillRect(0, gy, W, 1)
+      break
+    case 'grid':
+      ctx.strokeStyle = C.border
+      ctx.globalAlpha = 0.35
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      for (let gx = 0; gx <= W; gx += 54) { ctx.moveTo(gx + 0.5, 0); ctx.lineTo(gx + 0.5, height) }
+      for (let gy = 0; gy <= height; gy += 54) { ctx.moveTo(0, gy + 0.5); ctx.lineTo(W, gy + 0.5) }
+      ctx.stroke()
+      break
+    case 'pillars': {
+      // Light towers rising out of the top edge, like the PS2 boot screen.
+      const count = 18
+      const slot = W / count
+      for (let i = 0; i < count; i++) {
+        const len = 260 + 340 * Math.abs(Math.sin(i * 1.9 + 0.6))
+        const g = ctx.createLinearGradient(0, 0, 0, len)
+        g.addColorStop(0, C.accent)
+        g.addColorStop(1, C.bg)
+        ctx.globalAlpha = 0.2
+        ctx.fillStyle = g
+        ctx.fillRect(i * slot + slot * 0.2, 0, slot * 0.6, len)
+      }
+      break
+    }
+    case 'diagonal':
+      ctx.strokeStyle = C.accent
+      ctx.globalAlpha = 0.07
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      for (let d = -height; d < W; d += 22) {
+        ctx.moveTo(d, height)
+        ctx.lineTo(d + height, 0)
+      }
+      ctx.stroke()
+      break
+    case 'orb': {
+      // A glowing sphere with faint rings, like the Xbox boot animation.
+      const ox = W * 0.82
+      const oy = 120
+      const orb = ctx.createRadialGradient(ox, oy, 0, ox, oy, 380)
+      orb.addColorStop(0, C.accent)
+      orb.addColorStop(1, C.bg)
+      ctx.globalAlpha = 0.22
+      ctx.fillStyle = orb
+      ctx.fillRect(0, 0, W, 520)
+      ctx.globalAlpha = 0.12
+      ctx.strokeStyle = C.accent
+      ctx.lineWidth = 1.5
+      for (const r of [90, 160, 240, 330]) {
+        ctx.beginPath()
+        ctx.arc(ox, oy, r, 0, Math.PI * 2)
+        ctx.stroke()
+      }
+      break
+    }
+    case 'joycon':
+      // Red and blue washes from the top corners, like the Joy-Con colours.
+      for (const [gx, color] of [[W * 0.05, C.bars[0]], [W * 0.95, C.bars[1]]] as const) {
+        const g = ctx.createRadialGradient(gx, 0, 0, gx, 0, 560)
+        g.addColorStop(0, color)
+        g.addColorStop(1, C.bg)
+        ctx.globalAlpha = 0.2
+        ctx.fillStyle = g
+        ctx.fillRect(0, 0, W, 560)
+      }
+      break
+    case 'dots': {
+      // Deterministic confetti so the same wrapup always looks the same.
+      let seed = 64
+      const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296 }
+      ctx.globalAlpha = 0.22
+      for (let i = 0; i < 46; i++) {
+        diamond(ctx, rand() * W, rand() * 720, 5 + rand() * 7, C.bars[i % 4])
+      }
+      break
+    }
+  }
+  ctx.restore()
+}
+
 /** Renders the wrapup for the given stats to a PNG blob. */
-export async function renderWrapup(stats: WrapupStats, theme: Theme): Promise<Blob> {
-  C = PALETTES[theme]
+export async function renderWrapup(stats: WrapupStats, mode: Theme, colorTheme: WrapupColorTheme = 'default'): Promise<Blob> {
+  const def = THEMES[colorTheme]
+  C = def[mode]
+  S = def.style
   PALETTE = C.bars
+  markerCount = 0
   const [images] = await Promise.all([loadImages(coverUrlsFor(stats)), loadFonts()])
   const sections = buildSections(stats, images)
   const height = PAD * 2 + sections.reduce((sum, s) => sum + s.height, 0) + GAP * (sections.length - 1)
@@ -655,14 +1513,7 @@ export async function renderWrapup(stats: WrapupStats, theme: Theme): Promise<Bl
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas is not supported in this browser')
 
-  ctx.fillStyle = C.bg
-  ctx.fillRect(0, 0, W, height)
-  const glow = ctx.createRadialGradient(W * 0.8, 0, 0, W * 0.8, 0, 700)
-  glow.addColorStop(0, C.glow)
-  glow.addColorStop(1, 'rgba(0,0,0,0)')
-  ctx.fillStyle = glow
-  ctx.fillRect(0, 0, W, 700)
-
+  drawBackdrop(ctx, height)
   let y = PAD
   for (const s of sections) {
     s.draw(ctx, y)

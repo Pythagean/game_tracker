@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { loadWrapupData, availableYears, computeWrapupStats, type WrapupData } from '@/lib/wrapupStats'
-import { renderWrapup } from '@/lib/wrapupRender'
-import { useTheme } from '@/lib/theme'
+import { renderWrapup, WRAPUP_COLOR_THEMES, type WrapupColorTheme } from '@/lib/wrapupRender'
+import { useTheme, type Theme } from '@/lib/theme'
 import dashboardStyles from './Dashboard.module.css'
 import styles from './Wrapups.module.css'
 
@@ -10,10 +10,20 @@ type Mode = 'yearly' | 'monthly'
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December']
 
+type Appearance = 'auto' | Theme
+
+const APPEARANCES: { value: Appearance; label: string }[] = [
+  { value: 'auto', label: 'Auto' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'light', label: 'Light' },
+]
+
 interface Generated { url: string; filename: string }
 
 export default function Wrapups() {
-  const [theme] = useTheme()
+  const [appTheme] = useTheme()
+  const [appearance, setAppearance] = useState<Appearance>('auto')
+  const [colorTheme, setColorTheme] = useState<WrapupColorTheme>('default')
   const [data, setData] = useState<WrapupData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -60,7 +70,7 @@ export default function Wrapups() {
     setError(null)
     try {
       const stats = computeWrapupStats(data, year, mode === 'monthly' ? month : null)
-      const blob = await renderWrapup(stats, theme)
+      const blob = await renderWrapup(stats, appearance === 'auto' ? appTheme : appearance, colorTheme)
       const suffix = mode === 'monthly' ? `${year}-${String(month).padStart(2, '0')}` : String(year)
       setGenerated({ url: URL.createObjectURL(blob), filename: `wrapup-${suffix}.png` })
     } catch (e) {
@@ -125,6 +135,34 @@ export default function Wrapups() {
                   </select>
                 </label>
               )}
+
+              <label className={dashboardStyles.filterGroup}>
+                <span className={dashboardStyles.filterLabel}>Theme</span>
+                <select
+                  className={dashboardStyles.filterSelect}
+                  value={colorTheme}
+                  onChange={(e) => { setColorTheme(e.target.value as WrapupColorTheme); setGenerated(null) }}
+                >
+                  {WRAPUP_COLOR_THEMES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+                </select>
+              </label>
+
+              <div className={dashboardStyles.filterGroup}>
+                <span className={dashboardStyles.filterLabel}>Appearance</span>
+                <div className={styles.modeToggle} role="group" aria-label="Wrapup appearance">
+                  {APPEARANCES.map((a) => (
+                    <button
+                      key={a.value}
+                      type="button"
+                      aria-pressed={appearance === a.value}
+                      className={`${styles.modeBtn}${appearance === a.value ? ` ${styles.modeBtnActive}` : ''}`}
+                      onClick={() => { setAppearance(a.value); setGenerated(null) }}
+                    >
+                      {a.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               <button type="button" className={styles.generateBtn} onClick={generate} disabled={generating || year === null}>
                 {generating ? 'Generating…' : 'Generate Wrapup'}
